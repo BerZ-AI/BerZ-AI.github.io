@@ -3,156 +3,774 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BerZ — Applied AI, Data &amp; Automation</title>
+  <title>BerZ | IA Aplicada, Datos y Automatización</title>
+  <meta name="description" content="Portafolio de BerZ: pipelines de datos, modelos de IA, automatización con n8n y aplicaciones web." />
   <style>
     :root {
-      --bg: #070b14;
-      --surface: #0f172a;
-      --card: #131c31;
-      --border: #24324d;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent2: #10b981;
+      --bg: #07090d;
+      --surface: #0e121a;
+      --card: #121722;
+      --border: rgba(244, 241, 234, 0.09);
+      --border-hover: rgba(255, 90, 38, 0.55);
+      --text: #f4f1ea;
+      --muted: #98a2b3;
+      --orange: #ff5a26;
+      --cyan: #38bdf8;
+      --mint: #2ee59d;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; color-scheme: dark; }
+
     body {
-      font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: radial-gradient(circle at top right, #172554 0%, var(--bg) 50%);
+      font-family: var(--sans);
+      background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
-    .container { max-width: 1100px; margin: 0 auto; padding: 36px 20px 64px; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 20px; padding-bottom: 28px; border-bottom: 1px solid var(--border);
+
+    /* Subtle animated blueprint grid */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image:
+        linear-gradient(to right, rgba(244, 241, 234, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244, 241, 234, 0.035) 1px, transparent 1px);
+      background-size: 56px 56px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 15%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 15%, #000 35%, transparent 100%);
     }
-    .brand h1 { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.02em; }
-    .brand h1 span { color: var(--accent); }
-    .subtitle { color: var(--muted); font-size: 1.02rem; margin-top: 4px; }
-    .cta-group { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .ambient {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 420px at 80% 12%, rgba(255, 90, 38, 0.10), transparent 65%),
+        radial-gradient(560px 380px at 15% 18%, rgba(56, 189, 248, 0.08), transparent 65%);
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(-18px, 14px, 0) scale(1.04); }
+    }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+    /* Navbar */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 9, 13, 0.72);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-size: 1.05rem;
+    }
+
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      display: block;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.18s ease;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: var(--mint);
+      background: rgba(46, 229, 157, 0.08);
+      border: 1px solid rgba(46, 229, 157, 0.25);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 0 0 rgba(46, 229, 157, 0.65);
+      animation: ping 2.2s infinite;
+    }
+
+    @keyframes ping {
+      0% { box-shadow: 0 0 0 0 rgba(46, 229, 157, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(46, 229, 157, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(46, 229, 157, 0); }
+    }
+
+    /* Hero */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
+      align-items: center;
+      padding: 72px 0 56px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--orange);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(2.25rem, 4.7vw, 3.65rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .accent-word {
+      color: var(--text);
+      position: relative;
+      display: inline-block;
+    }
+
+    .accent-word::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4px;
+      height: 6px;
+      background: linear-gradient(90deg, var(--orange), #ff8a5b);
+      opacity: 0.45;
+      z-index: -1;
+      border-radius: 2px;
+      transform-origin: left;
+      animation: underlineIn 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: 0.25s;
+    }
+
+    @keyframes underlineIn {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    .hero-copy {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 540px;
+      margin-bottom: 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+
     .btn {
-      display: inline-block; padding: 10px 18px; border-radius: 8px;
-      text-decoration: none; font-weight: 600; font-size: 0.92rem; transition: 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 19px;
+      border-radius: 9px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
-    .btn-primary { background: var(--accent); color: #082f49; }
-    .btn-primary:hover { opacity: 0.9; }
-    .btn-emerald { background: rgba(16, 185, 129, 0.16); color: var(--accent2); border: 1px solid rgba(16, 185, 129, 0.4); }
-    .btn-outline { border: 1px solid var(--border); color: var(--text); background: var(--surface); }
-    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
-    section { margin-top: 44px; }
-    h2 { font-size: 1.35rem; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; color: #f8fafc; }
-    h2::before { content: ""; width: 6px; height: 20px; border-radius: 3px; background: linear-gradient(180deg, var(--accent), var(--accent2)); }
-    .about-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px; color: #cbd5e1; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(305px, 1fr)); gap: 16px; }
+
+    .btn:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--text);
+      color: #0b0d12;
+    }
+    .btn-primary:hover { background: #ffffff; }
+
+    .btn-orange {
+      background: rgba(255, 90, 38, 0.14);
+      border-color: rgba(255, 90, 38, 0.45);
+      color: #ff9c7a;
+    }
+    .btn-orange:hover { border-color: var(--orange); color: var(--text); }
+
+    .btn-ghost {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--text);
+    }
+    .btn-ghost:hover { border-color: rgba(244, 241, 234, 0.3); }
+
+    /* HyperFrames-style animated Hero Composition */
+    .stage {
+      background: linear-gradient(180deg, #0f141e 0%, #0a0d14 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+
+    .stage-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .stage-dots { display: flex; gap: 6px; }
+    .stage-dots span { width: 8px; height: 8px; border-radius: 50%; background: #2b3344; }
+    .stage-dots span:nth-child(1) { background: #ff5a26; }
+    .stage-dots span:nth-child(2) { background: #f5b700; }
+    .stage-dots span:nth-child(3) { background: #2ee59d; }
+
+    .stage-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .packet {
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: dash 1.6s linear infinite;
+    }
+
+    @keyframes dash {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .node-pulse {
+      animation: nodeGlow 3.2s ease-in-out infinite;
+    }
+
+    @keyframes nodeGlow {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; }
+    }
+
+    .timeline {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .track {
+      position: relative;
+      flex: 1;
+      height: 4px;
+      background: rgba(244, 241, 234, 0.08);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .playhead {
+      position: absolute;
+      inset: 0;
+      width: 35%;
+      background: linear-gradient(90deg, var(--orange), var(--cyan), var(--mint));
+      border-radius: 99px;
+      animation: scrub 6s linear infinite;
+    }
+
+    @keyframes scrub {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(300%); }
+    }
+
+    /* Sections */
+    section { padding: 52px 0; }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .sec-label {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 4px;
+    }
+
+    h2 {
+      font-size: 1.65rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
+    }
+
+    /* Filter tabs */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .tab:hover { color: var(--text); border-color: rgba(244, 241, 234, 0.28); }
+    .tab.active {
+      background: var(--text);
+      color: #0b0d12;
+      border-color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Cards */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 16px;
+    }
+
     .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
-      padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
-      transition: transform 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
     }
-    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .card h3 { font-size: 1.06rem; color: #f8fafc; margin-bottom: 8px; }
-    .card p { font-size: 0.91rem; color: var(--muted); margin-bottom: 14px; }
-    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-hover);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42);
+    }
+
+    .card.hidden { display: none; }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .card-idx {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--orange);
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .badge.live {
+      color: var(--mint);
+      border-color: rgba(46, 229, 157, 0.35);
+      background: rgba(46, 229, 157, 0.08);
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
     .tag {
-      font-size: 0.75rem; padding: 3px 9px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.12); color: var(--accent); border: 1px solid rgba(56, 189, 248, 0.25);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(244, 241, 234, 0.04);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
     }
-    .tag.green { background: rgba(16, 185, 129, 0.12); color: var(--accent2); border-color: rgba(16, 185, 129, 0.25); }
-    .card-links { display: flex; gap: 14px; flex-wrap: wrap; }
-    .card a.link { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.9rem; }
-    .card a.link.green { color: var(--accent2); }
-    .card a.link:hover { text-decoration: underline; }
-    .edu-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
-    .edu-item strong { color: #f8fafc; }
-    .edu-meta { color: var(--accent2); font-size: 0.86rem; margin-top: 2px; margin-bottom: 6px; }
-    footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; color: var(--muted); font-size: 0.86rem; }
+
+    .card-links {
+      display: flex;
+      gap: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .card-links a {
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .card-links a.hot { color: var(--orange); }
+    .card-links a:hover { color: var(--cyan); }
+
+    /* About & Credentials */
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+
+    .panel h3 { font-size: 1.02rem; margin-bottom: 10px; }
+    .panel p { color: var(--muted); font-size: 0.94rem; margin-bottom: 10px; }
+    .panel p:last-child { margin-bottom: 0; }
+
+    .edu-list { display: grid; gap: 12px; }
+    .edu-row {
+      border-left: 2px solid var(--orange);
+      padding-left: 12px;
+    }
+    .edu-row.alt { border-left-color: var(--cyan); }
+    .edu-row.mint { border-left-color: var(--mint); }
+    .edu-row strong { display: block; font-size: 0.94rem; }
+    .edu-row span { font-size: 0.82rem; color: var(--muted); font-family: var(--mono); }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 42px;
+      margin-top: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    footer a { color: var(--text); text-decoration: none; }
+    footer a:hover { color: var(--orange); }
+
+    @media (max-width: 880px) {
+      .hero { grid-template-columns: 1fr; padding-top: 44px; }
+      .split { grid-template-columns: 1fr; }
+      .nav-links .hide-sm { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <div class="brand">
-        <h1>BerZ</h1>
-        <p class="subtitle">Applied AI Engineer · Data &amp; BI Analyst · Full-Stack &amp; Automation</p>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="ambient" aria-hidden="true"></div>
+
+  <nav>
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <svg class="brand-mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#121722" stroke="rgba(244,241,234,0.14)" />
+          <path d="M16 18H40L24 46H48" stroke="#F4F1EA" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="48" cy="18" r="4.5" fill="#FF5A26" />
+        </svg>
+        <span>BerZ</span>
+      </a>
+      <div class="nav-links">
+        <a class="hide-sm" href="#proyectos">Proyectos</a>
+        <a class="hide-sm" href="#perfil">Perfil</a>
+        <a class="hide-sm" href="motion.html">Motion Demo</a>
+        <a href="https://github.com/BerZ-AI" target="_blank" rel="noopener">GitHub</a>
+        <span class="nav-pill"><span class="pulse-dot"></span> Disponible</span>
       </div>
-      <div class="cta-group">
-        <a class="btn btn-emerald" href="https://berz-ai.github.io/nextjs-saas-ai-showcase/" target="_blank">Ver Demo SaaS en Vivo</a>
-        <a class="btn btn-outline" href="https://github.com/BerZ-AI" target="_blank">GitHub (@BerZ-AI)</a>
-        <a class="btn btn-outline" href="mailto:hakaifire@proton.me">Contacto</a>
+    </div>
+  </nav>
+
+  <main id="top" class="wrap">
+    <header class="hero">
+      <div>
+        <span class="eyebrow">IA Aplicada · Datos · Automatización</span>
+        <h1>Código que mueve <span class="accent-word">datos, agentes</span> y ventas reales.</h1>
+        <p class="hero-copy">
+          Construyo pipelines en Python y SQL, flujos con n8n, APIs de visión/RAG y aplicaciones web en Next.js. Sin humo ni demos vacías: repositorios con pruebas automáticas, Docker y salida directa a negocio.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#proyectos">Ver proyectos</a>
+          <a class="btn btn-orange" href="https://berz-ai.github.io/nextjs-saas-ai-showcase/" target="_blank" rel="noopener">Demo SaaS en vivo</a>
+          <button class="btn btn-ghost" id="copy-email" type="button" data-email="hakaifire@proton.me">hakaifire@proton.me</button>
+        </div>
+      </div>
+
+      <!-- Animated HyperFrames-style pipeline composition -->
+      <div class="stage" aria-label="Animación de arquitectura de automatización e IA">
+        <div class="stage-bar">
+          <div class="stage-dots"><span></span><span></span><span></span></div>
+          <span>berz-pipeline.frame</span>
+          <span id="frame-counter">00:00:00</span>
+        </div>
+        <svg class="stage-svg" viewBox="0 0 520 310" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="l1" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#38BDF8" />
+              <stop offset="100%" stop-color="#FF5A26" />
+            </linearGradient>
+            <linearGradient id="l2" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#FF5A26" />
+              <stop offset="100%" stop-color="#2EE59D" />
+            </linearGradient>
+          </defs>
+
+          <!-- Faint horizontal guide lines -->
+          <line x1="20" y1="78" x2="500" y2="78" stroke="rgba(244,241,234,0.06)" />
+          <line x1="20" y1="158" x2="500" y2="158" stroke="rgba(244,241,234,0.06)" />
+          <line x1="20" y1="238" x2="500" y2="238" stroke="rgba(244,241,234,0.06)" />
+
+          <!-- Connecting animated paths -->
+          <path id="p-top" d="M 142 78 C 185 78, 185 158, 210 158" stroke="url(#l1)" stroke-width="2" class="flow-line" />
+          <path id="p-mid" d="M 142 158 L 210 158" stroke="rgba(56,189,248,0.65)" stroke-width="2" class="flow-line" />
+          <path id="p-bot" d="M 142 238 C 185 238, 185 158, 210 158" stroke="rgba(255,90,38,0.55)" stroke-width="2" class="flow-line" />
+
+          <path id="p-out1" d="M 328 158 C 362 158, 362 96, 388 96" stroke="url(#l2)" stroke-width="2" class="flow-line" />
+          <path id="p-out2" d="M 328 158 C 362 158, 362 218, 388 218" stroke="url(#l1)" stroke-width="2" class="flow-line" />
+
+          <!-- Moving packets -->
+          <circle r="4.5" fill="#38BDF8" class="packet">
+            <animateMotion dur="2.8s" repeatCount="indefinite" path="M 142 78 C 185 78, 185 158, 210 158" />
+          </circle>
+          <circle r="4" fill="#F4F1EA" class="packet">
+            <animateMotion dur="2.1s" repeatCount="indefinite" path="M 142 158 L 210 158" />
+          </circle>
+          <circle r="4.5" fill="#FF5A26" class="packet">
+            <animateMotion dur="3.1s" repeatCount="indefinite" path="M 142 238 C 185 238, 185 158, 210 158" />
+          </circle>
+          <circle r="4.5" fill="#2EE59D" class="packet">
+            <animateMotion dur="2.4s" begin="0.4s" repeatCount="indefinite" path="M 328 158 C 362 158, 362 96, 388 96" />
+          </circle>
+          <circle r="4.5" fill="#38BDF8" class="packet">
+            <animateMotion dur="2.6s" begin="0.8s" repeatCount="indefinite" path="M 328 158 C 362 158, 362 218, 388 218" />
+          </circle>
+
+          <!-- Left source nodes -->
+          <g class="node-pulse">
+            <rect x="24" y="54" width="118" height="48" rx="10" fill="#131926" stroke="rgba(56,189,248,0.45)" />
+            <text x="83" y="75" text-anchor="middle" fill="#F4F1EA" font-family="ui-monospace,monospace" font-size="11" font-weight="700">SQL / CSV</text>
+            <text x="83" y="91" text-anchor="middle" fill="#98A2B3" font-family="ui-monospace,monospace" font-size="9">data quality</text>
+          </g>
+          <g class="node-pulse">
+            <rect x="24" y="134" width="118" height="48" rx="10" fill="#131926" stroke="rgba(244,241,234,0.22)" />
+            <text x="83" y="155" text-anchor="middle" fill="#F4F1EA" font-family="ui-monospace,monospace" font-size="11" font-weight="700">Webhooks</text>
+            <text x="83" y="171" text-anchor="middle" fill="#98A2B3" font-family="ui-monospace,monospace" font-size="9">n8n · FastAPI</text>
+          </g>
+          <g class="node-pulse">
+            <rect x="24" y="214" width="118" height="48" rx="10" fill="#131926" stroke="rgba(255,90,38,0.45)" />
+            <text x="83" y="235" text-anchor="middle" fill="#F4F1EA" font-family="ui-monospace,monospace" font-size="11" font-weight="700">Imágenes / Docs</text>
+            <text x="83" y="251" text-anchor="middle" fill="#98A2B3" font-family="ui-monospace,monospace" font-size="9">YOLOv8 · RAG</text>
+          </g>
+
+          <!-- Center core node -->
+          <rect x="210" y="114" width="118" height="88" rx="14" fill="#161d2c" stroke="#FF5A26" stroke-width="1.5" />
+          <text x="269" y="150" text-anchor="middle" fill="#F4F1EA" font-family="Inter,sans-serif" font-size="14" font-weight="800">BerZ</text>
+          <text x="269" y="168" text-anchor="middle" fill="#FF8A5B" font-family="ui-monospace,monospace" font-size="9">Python · LLMs</text>
+          <text x="269" y="182" text-anchor="middle" fill="#98A2B3" font-family="ui-monospace,monospace" font-size="8.5">pytest · Docker</text>
+
+          <!-- Right output nodes -->
+          <g>
+            <rect x="388" y="72" width="108" height="48" rx="10" fill="#131926" stroke="rgba(46,229,157,0.48)" />
+            <text x="442" y="93" text-anchor="middle" fill="#F4F1EA" font-family="ui-monospace,monospace" font-size="11" font-weight="700">Power BI</text>
+            <text x="442" y="109" text-anchor="middle" fill="#2EE59D" font-family="ui-monospace,monospace" font-size="9">KPIs · forecast</text>
+          </g>
+          <g>
+            <rect x="388" y="194" width="108" height="48" rx="10" fill="#131926" stroke="rgba(56,189,248,0.48)" />
+            <text x="442" y="215" text-anchor="middle" fill="#F4F1EA" font-family="ui-monospace,monospace" font-size="11" font-weight="700">CRM / UI</text>
+            <text x="442" y="231" text-anchor="middle" fill="#38BDF8" font-family="ui-monospace,monospace" font-size="9">Next.js · APIs</text>
+          </g>
+        </svg>
+        <div class="timeline">
+          <span>60 FPS</span>
+          <div class="track"><div class="playhead"></div></div>
+          <a href="motion.html" style="color:#f4f1ea;text-decoration:none;">Reel →</a>
+        </div>
       </div>
     </header>
 
-    <section>
-      <h2>Perfil Profesional</h2>
-      <div class="about-card">
-        <p>
-          Graduado del <strong>Máster en Inteligencia Artificial Aplicada (IEP, 74 ECTS)</strong> y del
-          <strong>Advanced Executive Program in Applied Artificial Intelligence (RED SUMMA Education)</strong>, con
-          certificaciones en <strong>Business Analytics &amp; Big Data</strong>, <strong>Power BI Avanzado</strong> y
-          <strong>Tableau Avanzado</strong>. Combino más de 10 años de trayectoria comercial, CRM y KPIs con ingeniería
-          práctica en <strong>Python, Machine Learning, Visión Artificial (YOLOv8), RAG/LLMs, Next.js, Cloud (AWS/Docker),
-          SQL y automatización con n8n</strong>.
-        </p>
+    <section id="proyectos" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-label">01 / Trabajo publicado</div>
+          <h2>Proyectos en GitHub</h2>
+        </div>
+        <div class="filters" role="tablist" aria-label="Filtrar proyectos">
+          <button class="tab active" data-filter="all" type="button">Todos (6)</button>
+          <button class="tab" data-filter="ai" type="button">IA y ML</button>
+          <button class="tab" data-filter="data" type="button">Datos y BI</button>
+          <button class="tab" data-filter="web" type="button">Web y n8n</button>
+        </div>
       </div>
-    </section>
 
-    <section>
-      <h2>Proyectos de Portafolio</h2>
-      <div class="grid">
-        <article class="card">
+      <div class="grid" id="project-grid">
+        <article class="card" data-cat="web ai">
           <div>
-            <h3>SaaS &amp; AI Agency Showcase (Next.js)</h3>
-            <p>Plataforma web de nivel agencia con calculadora interactiva de ROI, cotizador en tiempo real, casos de estudio y webhook configurable.</p>
+            <div class="card-top">
+              <span class="card-idx">01</span>
+              <span class="badge live">Demo en vivo</span>
+            </div>
+            <h3>SaaS &amp; AI Agency Demo (Next.js)</h3>
+            <p>Sitio interactivo en Next.js con calculadora de ROI y cotización en vivo, comparativa de planes, casos de estudio y formulario con webhook.</p>
             <div class="tags">
-              <span class="tag green">Next.js</span>
-              <span class="tag green">TypeScript</span>
-              <span class="tag green">UI/UX</span>
-              <span class="tag">Live Demo</span>
+              <span class="tag">Next.js</span>
+              <span class="tag">TypeScript</span>
+              <span class="tag">Tailwind</span>
+              <span class="tag">Vitest</span>
             </div>
           </div>
           <div class="card-links">
-            <a class="link green" href="https://berz-ai.github.io/nextjs-saas-ai-showcase/" target="_blank">Demo en vivo →</a>
-            <a class="link" href="https://github.com/BerZ-AI/nextjs-saas-ai-showcase" target="_blank">Código →</a>
+            <a class="hot" href="https://berz-ai.github.io/nextjs-saas-ai-showcase/" target="_blank" rel="noopener">Abrir demo →</a>
+            <a href="https://github.com/BerZ-AI/nextjs-saas-ai-showcase" target="_blank" rel="noopener">Código</a>
           </div>
         </article>
 
-        <article class="card">
+        <article class="card" data-cat="data ai">
           <div>
+            <div class="card-top">
+              <span class="card-idx">02</span>
+              <span class="badge">pytest 10/10</span>
+            </div>
             <h3>Commercial BI &amp; Anomaly Pipeline</h3>
-            <p>Pipeline de calidad de datos, analítica SQL, detección de anomalías en KPIs, forecasting de ventas y exportación lista para Power BI / Tableau.</p>
+            <p>Valida transacciones comerciales, separa filas malas en cuarentena, detecta anomalías en KPIs con Isolation Forest y pronostica ventas para Power BI y Tableau.</p>
             <div class="tags">
               <span class="tag">Python</span>
               <span class="tag">SQL</span>
-              <span class="tag">ML / Forecasting</span>
+              <span class="tag">scikit-learn</span>
               <span class="tag">Power BI</span>
             </div>
           </div>
           <div class="card-links">
-            <a class="link" href="https://github.com/BerZ-AI/commercial-bi-anomaly-pipeline" target="_blank">Ver repositorio →</a>
+            <a href="https://github.com/BerZ-AI/commercial-bi-anomaly-pipeline" target="_blank" rel="noopener">Ver repositorio →</a>
           </div>
         </article>
 
-        <article class="card">
+        <article class="card" data-cat="web ai">
           <div>
-            <h3>n8n + AI CRM Orchestrator</h3>
-            <p>Orquestador de leads en FastAPI + workflow exportable de n8n + Docker Compose con scoring por agente LLM y sincronización CRM vía API.</p>
+            <div class="card-top">
+              <span class="card-idx">03</span>
+              <span class="badge">Docker + n8n</span>
+            </div>
+            <h3>n8n AI CRM Orchestrator</h3>
+            <p>Recibe leads por webhook en n8n, los califica en FastAPI con un LLM (o reglas deterministas si no hay API key), los guarda en SQLite y enruta seguimiento por prioridad.</p>
             <div class="tags">
-              <span class="tag green">n8n</span>
+              <span class="tag">n8n</span>
               <span class="tag">FastAPI</span>
-              <span class="tag">AI Agents</span>
+              <span class="tag">SQLite</span>
               <span class="tag">Docker</span>
             </div>
           </div>
           <div class="card-links">
-            <a class="link" href="https://github.com/BerZ-AI/n8n-ai-crm-orchestrator" target="_blank">Ver repositorio →</a>
+            <a href="https://github.com/BerZ-AI/n8n-ai-crm-orchestrator" target="_blank" rel="noopener">Ver repositorio →</a>
           </div>
         </article>
 
-        <article class="card">
+        <article class="card" data-cat="ai">
           <div>
+            <div class="card-top">
+              <span class="card-idx">04</span>
+              <span class="badge">FastAPI</span>
+            </div>
             <h3>YOLOv8 Vision Inspector API</h3>
-            <p>Microservicio de Visión Artificial con FastAPI y YOLOv8 para detección de objetos vía API REST con scores de confianza e imagen anotada.</p>
+            <p>Servicio REST para detección de objetos con YOLOv8. Valida archivos con Pydantic v2, corre en Docker y trae un detector simulado para pruebas rápidas en CPU.</p>
             <div class="tags">
               <span class="tag">YOLOv8</span>
               <span class="tag">Computer Vision</span>
@@ -161,14 +779,18 @@
             </div>
           </div>
           <div class="card-links">
-            <a class="link" href="https://github.com/BerZ-AI/yolov8-vision-inspector-api" target="_blank">Ver repositorio →</a>
+            <a href="https://github.com/BerZ-AI/yolov8-vision-inspector-api" target="_blank" rel="noopener">Ver repositorio →</a>
           </div>
         </article>
 
-        <article class="card">
+        <article class="card" data-cat="ai">
           <div>
+            <div class="card-top">
+              <span class="card-idx">05</span>
+              <span class="badge">pytest 15/15</span>
+            </div>
             <h3>Enterprise RAG &amp; Eval Kit</h3>
-            <p>Sistema RAG con recuperación híbrida, adaptador AWS Bedrock / OpenAI-compatible y evaluación automática de fidelidad y citas.</p>
+            <p>Búsqueda híbrida (TF-IDF + LSA + RRF) sin descargas pesadas, adaptadores para AWS Bedrock y APIs tipo OpenAI, y evaluación automática de citas y fidelidad.</p>
             <div class="tags">
               <span class="tag">RAG</span>
               <span class="tag">LLM Eval</span>
@@ -177,51 +799,132 @@
             </div>
           </div>
           <div class="card-links">
-            <a class="link" href="https://github.com/BerZ-AI/enterprise-rag-eval-kit" target="_blank">Ver repositorio →</a>
+            <a href="https://github.com/BerZ-AI/enterprise-rag-eval-kit" target="_blank" rel="noopener">Ver repositorio →</a>
           </div>
         </article>
 
-        <article class="card">
+        <article class="card" data-cat="ai">
           <div>
-            <h3>GIA_CASO_3 — AWS Bedrock &amp; OpenRouter</h3>
-            <p>Integración práctica de modelos fundacionales en Python comparando límites, latencia y respuestas entre AWS Bedrock y OpenRouter.</p>
+            <div class="card-top">
+              <span class="card-idx">06</span>
+              <span class="badge">AWS Bedrock</span>
+            </div>
+            <h3>GIA_CASO_3 (Bedrock &amp; OpenRouter)</h3>
+            <p>Aplicación en Python que compara respuestas, límites y comportamiento entre modelos en Amazon Bedrock y OpenRouter, con informe técnico incluido.</p>
             <div class="tags">
               <span class="tag">Python</span>
               <span class="tag">AWS Bedrock</span>
-              <span class="tag">GenAI</span>
+              <span class="tag">OpenRouter</span>
             </div>
           </div>
           <div class="card-links">
-            <a class="link" href="https://github.com/BerZ-AI/GIA_CASO_3" target="_blank">Ver repositorio →</a>
+            <a href="https://github.com/BerZ-AI/GIA_CASO_3" target="_blank" rel="noopener">Ver repositorio →</a>
           </div>
         </article>
       </div>
     </section>
 
-    <section>
-      <h2>Educación y Certificaciones</h2>
-      <div class="grid">
-        <div class="edu-item">
-          <strong>Máster en Inteligencia Artificial Aplicada (74 ECTS)</strong>
-          <div class="edu-meta">Instituto Europeo de Posgrado (IEP) · 2025 – 2026</div>
-          <p style="color:var(--muted); font-size:0.9rem;">Python, Data Science, ML, Deep Learning, Time Series, NLP, Computer Vision (YOLOv8), Recommender Systems, GenAI, Cloud AI Platforms y Capstone Project.</p>
+    <section id="perfil" class="reveal">
+      <div class="sec-head">
+        <div>
+          <div class="sec-label">02 / Contexto</div>
+          <h2>De operaciones comerciales a ingeniería</h2>
         </div>
-        <div class="edu-item">
-          <strong>Advanced Executive Program in Applied AI</strong>
-          <div class="edu-meta">RED SUMMA Education · Julio 2026</div>
-          <p style="color:var(--muted); font-size:0.9rem;">Implementación de IA en procesos empresariales, analítica predictiva, escalabilidad e IA responsable.</p>
+      </div>
+
+      <div class="split">
+        <div class="panel">
+          <h3>En qué me enfoco</h3>
+          <p>
+            Antes de dedicarme a código, datos e IA, trabajé más de 10 años en operación comercial, CRM y seguimiento de KPIs. Eso me dejó una costumbre útil: no construir arquitecturas complicadas cuando una tabla limpia, un flujo bien hecho en n8n o una API testeada resuelven el problema.
+          </p>
+          <p>
+            Hoy combino análisis de negocio (SQL, Power BI, Tableau) con Python, LLMs, visión por computador y desarrollo web en Next.js.
+          </p>
         </div>
-        <div class="edu-item">
-          <strong>Especializaciones en Analítica y BI</strong>
-          <div class="edu-meta">Business Analytics &amp; Big Data · Power BI Avanzado · Tableau Avanzado</div>
-          <p style="color:var(--muted); font-size:0.9rem;">Modelado de datos, dashboards ejecutivos y analítica orientada a resultados comerciales.</p>
+
+        <div class="panel">
+          <h3>Formación</h3>
+          <div class="edu-list">
+            <div class="edu-row">
+              <strong>Máster en Inteligencia Artificial Aplicada (74 ECTS)</strong>
+              <span>IEP · 2025 - 2026</span>
+            </div>
+            <div class="edu-row alt">
+              <strong>Advanced Executive Program in Applied AI</strong>
+              <span>RED SUMMA Education · 2026</span>
+            </div>
+            <div class="edu-row mint">
+              <strong>Business Analytics &amp; Big Data · Power BI y Tableau Avanzado</strong>
+              <span>Analítica y visualización de datos</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
+  </main>
 
-    <footer>
-      © 2026 BerZ · Publicado en GitHub Pages
-    </footer>
-  </div>
+  <footer class="wrap">
+    <span>© 2026 BerZ</span>
+    <div style="display:flex;gap:18px;">
+      <a href="https://github.com/BerZ-AI" target="_blank" rel="noopener">GitHub</a>
+      <a href="motion.html">Motion Demo</a>
+      <a href="mailto:hakaifire@proton.me">hakaifire@proton.me</a>
+    </div>
+  </footer>
+
+  <script>
+    // Project category filter
+    const tabs = document.querySelectorAll('.tab');
+    const cards = document.querySelectorAll('.card');
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        tabs.forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+        const filter = tab.dataset.filter;
+        cards.forEach((card) => {
+          const cats = (card.dataset.cat || '').split(' ');
+          card.classList.toggle('hidden', filter !== 'all' && !cats.includes(filter));
+        });
+      });
+    });
+
+    // Scroll reveal
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    // Copy email helper
+    const copyBtn = document.getElementById('copy-email');
+    copyBtn?.addEventListener('click', async () => {
+      const email = copyBtn.dataset.email;
+      try {
+        await navigator.clipboard.writeText(email);
+        const old = copyBtn.textContent;
+        copyBtn.textContent = 'Correo copiado';
+        setTimeout(() => { copyBtn.textContent = old; }, 1600);
+      } catch {
+        window.location.href = `mailto:${email}`;
+      }
+    });
+
+    // HyperFrames-style live frame counter (00:ss:ff at 30fps loop)
+    const counter = document.getElementById('frame-counter');
+    if (counter && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let frame = 0;
+      setInterval(() => {
+        frame = (frame + 1) % 180;
+        const sec = String(Math.floor(frame / 30)).padStart(2, '0');
+        const ff = String(frame % 30).padStart(2, '0');
+        counter.textContent = `00:${sec}:${ff}`;
+      }, 100);
+    }
+  </script>
 </body>
 </html>
