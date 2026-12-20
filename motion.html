@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BerZ | HyperFrames Motion Composition</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --bone: #f4f1ea;
+      --orange: #ff5a26;
+      --cyan: #38bdf8;
+      --mint: #2ee59d;
+      --muted: #8b95a7;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--bone);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 20px;
+    }
+    .canvas {
+      position: relative;
+      width: min(100%, 960px);
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 75% 25%, rgba(255,90,38,0.16), transparent 48%),
+                  radial-gradient(circle at 20% 80%, rgba(56,189,248,0.14), transparent 52%),
+                  #0b0f17;
+      border: 1px solid rgba(244,241,234,0.12);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 30px 90px rgba(0,0,0,0.65);
+    }
+    .grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(244,241,234,0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(244,241,234,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .scene {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px;
+      opacity: 0;
+      transform: translateY(22px) scale(0.98);
+      pointer-events: none;
+    }
+    .scene.active {
+      animation: sceneIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes sceneIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .kicker {
+      font-family: var(--mono);
+      font-size: clamp(0.72rem, 1.4vw, 0.9rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--orange);
+      margin-bottom: 14px;
+    }
+    h1 {
+      font-size: clamp(2.1rem, 5.4vw, 4.4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.02;
+    }
+    .sub {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: clamp(0.92rem, 1.8vw, 1.2rem);
+      max-width: 620px;
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .chip {
+      font-family: var(--mono);
+      font-size: clamp(0.72rem, 1.3vw, 0.88rem);
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(244,241,234,0.16);
+      background: rgba(244,241,234,0.05);
+    }
+    .chip.m { color: var(--mint); border-color: rgba(46,229,157,0.38); }
+    .chip.c { color: var(--cyan); border-color: rgba(56,189,248,0.38); }
+    .chip.o { color: #ff9c7a; border-color: rgba(255,90,38,0.42); }
+    .hud {
+      position: absolute;
+      left: 20px;
+      right: 20px;
+      bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .bar {
+      flex: 1;
+      height: 3px;
+      background: rgba(244,241,234,0.12);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--orange), var(--cyan), var(--mint));
+    }
+    .back {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-decoration: none;
+      z-index: 5;
+    }
+    .back:hover { color: var(--bone); }
+    .badge {
+      position: absolute;
+      top: 16px;
+      right: 20px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--mint);
+      border: 1px solid rgba(46,229,157,0.3);
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .mark {
+      width: 84px;
+      height: 84px;
+      margin-bottom: 18px;
+      animation: spinSlow 10s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="canvas" id="hf-root" data-duration="12" data-fps="30">
+    <div class="grid"></div>
+    <a class="back" href="index.html">← Volver al portafolio</a>
+    <span class="badge">HyperFrames-ready · 16:9</span>
+
+    <section class="scene active" data-start="0" data-end="3">
+      <svg class="mark" viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="44" stroke="rgba(255,90,38,0.45)" stroke-width="2" stroke-dasharray="6 8" />
+        <polygon points="50,14 82,32 82,68 50,86 18,68 18,32" stroke="#38BDF8" stroke-width="2.5" />
+        <circle cx="50" cy="50" r="10" fill="#FF5A26" />
+      </svg>
+      <div class="kicker">Portafolio interactivo</div>
+      <h1>BerZ</h1>
+      <p class="sub">IA aplicada, pipelines de datos y software que llega a producción.</p>
+    </section>
+
+    <section class="scene" data-start="3" data-end="6">
+      <div class="kicker">Escena 02 / Datos y BI</div>
+      <h1>De CSV sucios a<br/>decisiones claras.</h1>
+      <div class="chips">
+        <span class="chip c">Python + SQL</span>
+        <span class="chip m">Isolation Forest</span>
+        <span class="chip o">Power BI · Tableau</span>
+      </div>
+    </section>
+
+    <section class="scene" data-start="6" data-end="9">
+      <div class="kicker">Escena 03 / Agentes y APIs</div>
+      <h1>n8n, RAG y<br/>visión en FastAPI.</h1>
+      <div class="chips">
+        <span class="chip o">n8n CRM Routing</span>
+        <span class="chip c">AWS Bedrock RAG</span>
+        <span class="chip m">YOLOv8 + Docker</span>
+      </div>
+    </section>
+
+    <section class="scene" data-start="9" data-end="12">
+      <div class="kicker">Escena 04 / Contacto</div>
+      <h1>¿Tienes un proyecto?</h1>
+      <p class="sub">Escríbeme directo o revisa los repositorios con pruebas automáticas.</p>
+      <div class="chips">
+        <span class="chip o">hakaifire@proton.me</span>
+        <span class="chip c">github.com/BerZ-AI</span>
+      </div>
+    </section>
+
+    <div class="hud">
+      <span id="tc">00.0s / 12.0s</span>
+      <div class="bar"><div class="fill" id="fill"></div></div>
+      <span id="sc">01 / 04</span>
+    </div>
+  </div>
+
+  <script>
+    const scenes = [...document.querySelectorAll('.scene')];
+    const fill = document.getElementById('fill');
+    const tc = document.getElementById('tc');
+    const sc = document.getElementById('sc');
+    const DURATION = 12000;
+    let start = performance.now();
+
+    function tick(now) {
+      const elapsed = (now - start) % DURATION;
+      const sec = elapsed / 1000;
+      fill.style.width = `${(elapsed / DURATION) * 100}%`;
+      tc.textContent = `${sec.toFixed(1).padStart(4, '0')}s / 12.0s`;
+
+      scenes.forEach((s, idx) => {
+        const a = Number(s.dataset.start);
+        const b = Number(s.dataset.end);
+        const on = sec >= a && sec < b;
+        if (on && !s.classList.contains('active')) {
+          scenes.forEach((x) => x.classList.remove('active'));
+          s.classList.add('active');
+          sc.textContent = `0${idx + 1} / 0${scenes.length}`;
+        }
+      });
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>
